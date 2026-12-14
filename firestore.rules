@@ -1,0 +1,74 @@
+rules_version = '2';
+
+// Only this Firebase Auth account can write. Change ONLY if the owner email changes.
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    function isAdmin() {
+      return request.auth != null
+        && request.auth.token.email == "greenindiapower1@gmail.com"
+        && request.auth.token.email_verified == true;
+    }
+
+    function isText(value, maxLen) {
+      return value is string && value.size() <= maxLen;
+    }
+
+    // Products, categories, testimonials, projects, gallery:
+    // public can read only published items; admin reads and writes everything.
+    match /products/{id} {
+      allow read: if resource.data.published == true || isAdmin();
+      allow write: if isAdmin();
+    }
+
+    match /categories/{id} {
+      allow read: if resource.data.published != false || isAdmin();
+      allow write: if isAdmin();
+    }
+
+    match /testimonials/{id} {
+      allow read: if resource.data.published == true || isAdmin();
+      allow write: if isAdmin();
+    }
+
+    match /projects/{id} {
+      allow read: if resource.data.published == true || isAdmin();
+      allow write: if isAdmin();
+    }
+
+    match /gallery/{id} {
+      allow read: if resource.data.published == true || isAdmin();
+      allow write: if isAdmin();
+    }
+
+    // Site settings: public read (needed for WhatsApp number, contact details), admin write.
+    match /websiteSettings/{id} {
+      allow read: if true;
+      allow write: if isAdmin();
+    }
+
+    // Enquiries: anyone may create a well-formed enquiry; only admin can read, change or delete.
+    match /enquiries/{id} {
+      allow create: if request.resource.data.keys().hasOnly(
+          ['type', 'name', 'mobile', 'email', 'message', 'productId', 'productName', 'variant', 'status', 'createdAt'])
+        && request.resource.data.type in ['product', 'dealer', 'distributor', 'general']
+        && isText(request.resource.data.name, 80) && request.resource.data.name.size() >= 2
+        && request.resource.data.mobile is string && request.resource.data.mobile.matches('^[6-9][0-9]{9}$')
+        && isText(request.resource.data.email, 120)
+        && isText(request.resource.data.message, 1000) && request.resource.data.message.size() >= 5
+        && isText(request.resource.data.productId, 120)
+        && isText(request.resource.data.productName, 200)
+        && isText(request.resource.data.variant, 120)
+        && request.resource.data.status == 'new'
+        && request.resource.data.createdAt == request.time;
+      allow read, update, delete: if isAdmin();
+    }
+
+    // Admin accounts list: admin only.
+    match /adminUsers/{id} {
+      allow read, write: if isAdmin();
+    }
+
+    // Everything else is denied by default.
+  }
+}

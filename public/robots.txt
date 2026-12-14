@@ -1,0 +1,6 @@
+User-agent: *
+Allow: /
+Disallow: /admin
+
+# Replace YOUR-DOMAIN with the live domain once it is connected.
+Sitemap: https://YOUR-DOMAIN/sitemap.xml

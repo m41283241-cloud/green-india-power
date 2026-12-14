@@ -1,0 +1,50 @@
+# ---- Dependencies (re-created with `npm install`) ----
+node_modules/
+
+# ---- Build output (re-created with `npm run build`) ----
+dist/
+build/
+
+# ---- Secrets: never upload these ----
+.env
+.env.local
+.env.*.local
+
+# ---- Firebase local files ----
+.firebase/
+firebase-debug.log
+firestore-debug.log
+ui-debug.log
+database-debug.log
+*.secret.json
+serviceAccount*.json
+
+# ---- Logs ----
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+*.log
+
+# ---- Test and coverage ----
+coverage/
+
+# ---- TypeScript cache ----
+*.tsbuildinfo
+
+# ---- Editors and IDEs ----
+.vscode/*
+!.vscode/extensions.json
+.idea/
+*.swp
+*.swo
+
+# ---- Operating system junk ----
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# ---- Temporary files ----
+tmp/
+temp/
+*.tmp
